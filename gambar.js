@@ -20,6 +20,7 @@ function gambarLaporan(d){
   c.width=W*S;c.height=(y0+tinggi+30)*S;g.scale(S,S);g.fillStyle='#fff';g.fillRect(0,0,W,c.height);g.textBaseline='middle';
   var f=function(b){g.font=(b?'bold ':'')+'16px Arial,"Liberation Sans",sans-serif'};
   f(1);g.fillStyle='#000';[['Estate',d.estate],['Divisi',d.divisi],['Tanggal',d.tanggal],['No. Polisi',d.nopol],['Tonase',d.tonase.toLocaleString('id-ID')+' kg']].forEach(function(r,i){var y=34+i*25;g.textAlign='left';g.fillText(r[0],55,y);g.fillText(':',250,y);g.fillText(r[1],268,y)});
+  if(d.revisi){g.font='bold 22px Arial,sans-serif';g.fillStyle=M;g.textAlign='right';g.fillText('REVISI '+d.revisi,600,36)}
   var y=y0,kotak=function(x,w,b){if(b){g.fillStyle=b;g.fillRect(x,y,w,H)}g.strokeStyle='#000';g.lineWidth=1;g.strokeRect(x,y,w,H)};
   R.forEach(function(r){
     if(r.s){y+=9;return}
