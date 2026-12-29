@@ -32,6 +32,7 @@ nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid 
 <div class="k" id="rv" hidden style="border:2px solid var(--r)"><b class="x" id="rj"></b><label style="margin-top:8px">Alasan revisi<input id="alasan" autocomplete="off"></label><label style="margin-top:8px">Direvisi oleh<input id="oleh" autocomplete="off"></label><button class="kc" id="bR" style="margin-top:10px;width:100%">Batal revisi</button></div>
 <h2>1. Data truk</h2><div class="k g">
 <label>Tanggal<input type="date" id="tanggal"></label><label>Jam masuk<input type="time" id="jam"></label>
+<label style="grid-column:1/-1">Pabrik<select id="pabrik"><option value="">Pilih</option><option>PRSM</option><option>JMRM</option></select></label>
 <label>Estate<select id="estate"></select></label><label>Divisi<select id="divisi"></select></label>
 <label>No. polisi<input id="nopol" class="up" autocomplete="off"></label><label>No. SPB<input id="nospb" class="up" autocomplete="off"></label>
 <label>Tonase (kg)<input id="tonase" data-n inputmode="numeric"></label><label>Janjang SPB<input id="spb" data-n inputmode="numeric"></label>
@@ -58,7 +59,7 @@ nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid 
 <script>
 var K=[['mentah','Mentah',0,'0'],['kurang','Kurang matang',5,'< 5'],['lewat','Lewat matang',5,'< 5'],['jangkos','Jangkos',1,'< 1'],['partheno','Parthenocarpy',1,'< 1'],['keras','Buah keras',3,'< 3']],
 L=[['putus','Buah putus'],['banci','Buah banci'],['segar','Buah kurang segar'],['tangkai','Tangkai panjang']],
-TX=['tanggal','jam','estate','divisi','nopol','nospb','operator','catatan','alasan','oleh'],NM=['tonase','spb','pks','matang','bpks','bspb','dura'],ES=['NSRE','CMPE','RSTE','PRSE','JMRE','TRTE','SMTE','SRNE','KHYE'],
+TX=['tanggal','jam','pabrik','estate','divisi','nopol','nospb','operator','catatan','alasan','oleh'],NM=['tonase','spb','pks','matang','bpks','bspb','dura'],ES=['NSRE','CMPE','RSTE','PRSE','JMRE','TRTE','SMTE','SRNE','KHYE'],
 DV=[],d=null,db=null,set={},jalan=false,baris={};
 ES.forEach(function(e){for(var i=1;i<9;i++)DV.push([e+'-'+i,e,String(i)])});
 function $(i){return document.getElementById(i)}
@@ -108,14 +109,14 @@ async function revisi(id){var x=await ambil('t_'+id);if(!bisa(x))return pesan('S
 async function keluar(){clearTimeout(dt);d=await ambil('draf0');if(!d)baru();await taruh('draf',d);isi()}
 async function simpanRevisi(){var x=await ambil('t_'+d.id);if(!bisa(x))return pesan('Sudah lewat 24 jam, tidak bisa direvisi');
   if(!d.alasan.trim()){$('alasan').focus();return pesan('Alasan revisi belum diisi')}if(!d.oleh.trim())return pesan('Nama yang merevisi belum diisi');
-  if(!d.fotoTruk&&!d.fotoSampel&&!TX.slice(0,8).concat(NM,K.concat(L).map(function(k){return k[0]})).some(function(k){return String(x.d[k])!==String(d[k])}))return pesan('Belum ada yang diubah');
+  if(!d.fotoTruk&&!d.fotoSampel&&!TX.slice(0,9).concat(NM,K.concat(L).map(function(k){return k[0]})).some(function(k){return String(x.d[k])!==String(d[k])}))return pesan('Belum ada yang diubah');
   if(x.rv){d.alasan=x.d.alasan+' | '+d.alasan;d.fotoTruk=d.fotoTruk||x.d.fotoTruk||'';d.fotoSampel=d.fotoSampel||x.d.fotoSampel||''}
   if(!x.sb){x.sb=x.d;x.nb=x.n||0}x.s0=x.s0||x.ok;if(!x.s0&&!x.a)x.a=x.d;x.d=d;x.rv=1;x.ok=0;x.e='';x.n=d.no;
   await taruh('t_'+d.id,x);await keluar();hal('hR');pesan('Revisi tersimpan. Silakan kirim ulang ke WA');kirim()}
 // Isian yang masih kosong memakai tanggal dan jam sekarang
 function segar(){if(d.rev||d.nopol||d.tonase!==''||d.pks!==''||d.spb!=='')return;var o=d;baru();o.tanggal=d.tanggal;o.jam=d.jam;d=o;draf();isi()}
 
-function baru(l){l=l||{};var t=new Date();d={id:t.getTime().toString(36)+Math.random().toString(36).slice(2,8),tanggal:t.getFullYear()+'-'+du(t.getMonth()+1)+'-'+du(t.getDate()),jam:du(t.getHours())+':'+du(t.getMinutes()),estate:l.estate||'',divisi:'',operator:l.operator||'',nopol:'',nospb:'',catatan:'',mode:l.mode||1,fotoTruk:'',fotoSampel:''};
+function baru(l){l=l||{};var t=new Date();d={id:t.getTime().toString(36)+Math.random().toString(36).slice(2,8),tanggal:t.getFullYear()+'-'+du(t.getMonth()+1)+'-'+du(t.getDate()),jam:du(t.getHours())+':'+du(t.getMinutes()),pabrik:l.pabrik||'',estate:l.estate||'',divisi:'',operator:l.operator||'',nopol:'',nospb:'',catatan:'',mode:l.mode||1,fotoTruk:'',fotoSampel:''};
   NM.forEach(function(k){d[k]=''});K.concat(L).forEach(function(x){d[x[0]]=0})}
 function opsi(s,a,v){s.textContent='';s.add(new Option('Pilih',''));a.forEach(function(x){s.add(new Option(x[1],x[0]))});s.value=v;if(s.selectedIndex<0)s.value=''}
 function pilihan(){var w=DV.filter(function(x){return x[1]===d.estate});if(!d.divisi&&w.length===1)d.divisi=w[0][0];var e=DV.map(function(x){return x[1]}).filter(function(x,i,a){return a.indexOf(x)===i});opsi($('estate'),e.map(function(x){return[x,x]}),d.estate);opsi($('divisi'),DV.filter(function(x){return x[1]===d.estate}).map(function(x){return[x[0],x[2]]}),d.divisi)}
@@ -145,19 +146,19 @@ function gbFoto(){document.querySelectorAll('.ft').forEach(function(b){var k=b.d
 document.querySelectorAll('.ft').forEach(function(b){b.onclick=function(){fk=b.dataset.f;$('cam').click()}});
 $('cam').onchange=function(){var f=this.files[0],x=d,k=fk;this.value='';if(!f)return;var g=new Image(),u=URL.createObjectURL(f);g.onload=function(){var s=Math.min(1,1280/Math.max(g.width,g.height)),c=el('canvas');c.width=g.width*s;c.height=g.height*s;c.getContext('2d').drawImage(g,0,0,c.width,c.height);URL.revokeObjectURL(u);x[k]=c.toDataURL('image/jpeg',.7);gbFoto();draf()};g.onerror=function(){pesan('Foto tidak bisa dibaca')};g.src=u};
 
-function lap(x){var o={};K.concat(L).forEach(function(k){o[k[0]]=N(x[k[0]])});['tonase','pks','spb','bpks','bspb'].forEach(function(k){o[k]=N(x[k])});o.dura=x.dura;o.estate=x.estate;o.divisi=(DV.find(function(v){return v[0]===x.divisi})||[0,0,x.divisi])[2];o.nopol=x.nopol;o.tanggal=tgl(x.tanggal);return o}
+function lap(x){var o={};K.concat(L).forEach(function(k){o[k[0]]=N(x[k[0]])});['tonase','pks','spb','bpks','bspb'].forEach(function(k){o[k]=N(x[k])});o.dura=x.dura;o.pabrik=x.pabrik||'';o.estate=x.estate;o.divisi=(DV.find(function(v){return v[0]===x.divisi})||[0,0,x.divisi])[2];o.nopol=x.nopol;o.tanggal=tgl(x.tanggal);return o}
 async function wa(x,n){var o=lap(x);o.revisi=n;var b=await new Promise(function(ok){gambarLaporan(o).toBlob(ok,'image/png')}),F=new File([b],['Grading',o.estate,'Div',o.divisi,o.nopol,x.tanggal,n?'REVISI '+n:''].join(' ').trim().replace(/[^\w .-]/g,'')+'.png',{type:'image/png'});
   try{if(navigator.canShare&&navigator.canShare({files:[F]}))return await navigator.share({files:[F]})}catch(e){if(e.name==='AbortError')return}
   var a=el('a');a.href=URL.createObjectURL(b);a.download=F.name;a.click();pesan('Gambar diunduh, lampirkan di WhatsApp')}
 async function riwayat(){var a=await semua();$('rw').textContent='';if(!a.length)$('rw').append(el('div','Belum ada truk yang disimpan.','k'));
-  a.forEach(function(x){var k=el('div',null,'k'),r=el('div',null,'l'),n=el('div'),t=el('b',x.ok?'Terkirim':'Belum terkirim',x.ok?'':'x'),b=el('button','Kirim ke WA','hj');n.append(el('b',x.d.nopol),el('small',x.d.divisi+' · '+tgl(x.d.tanggal)+' · '+x.d.jam),el('small',rb(x.d.tonase)+' kg · '+rb(x.d.pks)+' janjang'));if(x.n)n.append(el('small','Sudah direvisi '+x.n+' kali'));if(x.e)n.append(el('small',x.e,'x'));r.append(n,t);b.style.width='100%';b.onclick=function(){wa(x.d,x.n)};var h=el('div',null,bisa(x)?'g':'');h.append(b);if(bisa(x)){var q=el('button','Revisi');q.onclick=function(){revisi(x.d.id)};h.append(q)}k.append(r,h);$('rw').append(k)})}
+  a.forEach(function(x){var k=el('div',null,'k'),r=el('div',null,'l'),n=el('div'),t=el('b',x.ok?'Terkirim':'Belum terkirim',x.ok?'':'x'),b=el('button','Kirim ke WA','hj');n.append(el('b',x.d.nopol),el('small',(x.d.pabrik?x.d.pabrik+' · ':'')+x.d.divisi+' · '+tgl(x.d.tanggal)+' · '+x.d.jam),el('small',rb(x.d.tonase)+' kg · '+rb(x.d.pks)+' janjang'));if(x.n)n.append(el('small','Sudah direvisi '+x.n+' kali'));if(x.e)n.append(el('small',x.e,'x'));r.append(n,t);b.style.width='100%';b.onclick=function(){wa(x.d,x.n)};var h=el('div',null,bisa(x)?'g':'');h.append(b);if(bisa(x)){var q=el('button','Revisi');q.onclick=function(){revisi(x.d.id)};h.append(q)}k.append(r,h);$('rw').append(k)})}
 function hal(h){['hF','hR','hP'].forEach(function(x){$(x).hidden=x!==h});$('tR').textContent=h==='hF'?'Riwayat':'Kembali';$('sm').textContent=h==='hF'?(d.rev?'Simpan revisi':'Simpan truk'):d.rev?'Lanjutkan revisi':'Input truk baru';if(h==='hR')riwayat();if(h==='hP'){$('lsv').hidden=!!SERVER;$('sv').value=set.sv||'';$('pin').value=set.pin||''}window.scrollTo(0,0)}
 $('tR').onclick=function(){hal($('hF').hidden?'hF':'hR')};$('tP').onclick=function(){hal('hP')};$('st').onclick=function(){kirim(true)};$('bR').onclick=async function(){await keluar();hal('hR');pesan('Revisi dibatalkan')};
 $('sP').onclick=async function(){set={sv:$('sv').value.trim(),pin:$('pin').value.trim()};if(!SERVER&&!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(set.sv))return pesan('Link server harus dari script.google.com dan berakhiran /exec');await taruh('set',set);try{await muat();pesan('Tersambung ke Google Sheet');hal('hF');kirim()}catch(e){pesan(e.message)}};
 async function muat(){var h=await server('master');if(h.divisi.length){DV=h.divisi;await taruh('dv',DV);pilihan()}}
 $('sm').onclick=async function(){if($('hF').hidden){segar();return hal('hF')}
-  var w=[['tanggal','Tanggal'],['jam','Jam masuk'],['estate','Estate'],['divisi','Divisi'],['nopol','No. polisi'],['tonase','Tonase'],['spb','Janjang SPB'],['operator','Operator'],['pks','Janjang']];
-  for(var i of w)if(!String(d[i[0]]).trim()||d[i[0]]===0){if($(i[0]))$(i[0]).focus();return pesan(i[1]+' belum diisi')}
+  var w=[['tanggal','Tanggal'],['jam','Jam masuk'],['pabrik','Pabrik'],['estate','Estate'],['divisi','Divisi'],['nopol','No. polisi'],['tonase','Tonase'],['spb','Janjang SPB'],['operator','Operator'],['pks','Janjang']];
+  for(var i of w)if(!String(d[i[0]]||'').trim()||d[i[0]]===0){if($(i[0]))$(i[0]).focus();return pesan(i[1]+' belum diisi')}
   if(N(d.matang)<0)return pesan('Jumlah kriteria melebihi janjang PKS');
   for(var l of L)if(d[l[0]]>d.pks)return pesan(l[1]+' melebihi janjang PKS');
   if(d.dura!==''&&N(d.dura)>Math.round(N(d.spb)*.05))return pesan('Dura ditemukan melebihi jumlah sampel');
