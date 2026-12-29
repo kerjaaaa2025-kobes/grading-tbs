@@ -28,3 +28,34 @@ function gambarLaporan(d){
     r.v.forEach(function(v,i){var x=X[i],w=X[i+1]-x,tg=i===0&&!r.h?'left':(i===3||r.h?'center':'right');kotak(x,w,i===1&&r.bj||r.b);f(r.t||r.h||(i===1&&r.bj));g.fillStyle=r.w||'#000';g.textAlign=tg;g.fillText(v,tg==='left'?x+6:tg==='right'?x+w-9:x+w/2,y+H/2+1)});
     y+=H});
   return c}
+
+
+// Rekap harian per pabrik -> canvas. r: {pabrik, periode, kebun:[...], ttd:[nama,jabatan,nama,jabatan]}
+function gambarRekap(r){
+  var I=r.kebun.filter(function(k){return!k.plasma}),P=r.kebun.filter(function(k){return k.plasma}),A=I.concat(P);
+  var tot={rit:0};A.forEach(function(k){for(var i in k)if(typeof k[i]==='number')tot[i]=(tot[i]||0)+k[i]});var C=[tot].concat(A);
+  var KW=228,J=70,Q=58,CW=J+Q,H=24,X0=24,M='#c00000',W=Math.max(X0*2+KW+CW*C.length,700),Y0=78;
+  var hit=function(k){var n=k.Mentah+k.Kurang_Matang+k.Matang+k.Lewat_Matang+k.Jangkos,a=k.Parthenocarpy+k.Buah_Keras;return{n:n,a:a,t:n+a,l:k.Buah_Putus+k.Buah_Banci+k.Buah_Kurang_Segar}};
+  var j=function(f){return function(k){var h=hit(k);return[f(k,h),h.t]}},b=function(n){return j(function(k){return k[n]})};
+  var R=[['Persentase Brondolan',function(k){return[k.Brondolan_PKS_Kg,k.Tonase_Kg]},2],['Mentah',b('Mentah'),2],['Kurang Matang',b('Kurang_Matang')],['Matang (Memuaskan)',b('Matang')],['Terlalu Matang',b('Lewat_Matang')],['Janjang Kosong',b('Jangkos'),2],
+   ['Total Buah Normal',j(function(k,h){return h.n}),1],['Parthenocarpi',b('Parthenocarpy')],['Buah Keras',b('Buah_Keras')],['Total Buah Abnormal',j(function(k,h){return h.a}),1],['Grand Total',j(function(k,h){return h.t}),1],
+   ['Buah Putus',b('Buah_Putus')],['Buah Banci',b('Buah_Banci')],['Buah Kurang Segar',b('Buah_Kurang_Segar')],['Total Buah Lain-lain',j(function(k,h){return h.l}),1],
+   ['KG PKS',function(k){return[k.Tonase_Kg,-1]},1],['Persentase Sampel dura 5%',function(k){return[k.Kontaminasi_Dura_Sampel,-2]},1],['Kontaminasi Dura Terhadap TBS',function(k){return[k.dura,k.Kontaminasi_Dura_Sampel]},1]];
+  var tinggi=Y0+H*(4+R.length)+165,S=Math.min(2.5,4000/W),c=document.createElement('canvas'),g=c.getContext('2d');
+  c.width=Math.round(W*S);c.height=Math.round(tinggi*S);g.scale(S,S);g.fillStyle='#fff';g.fillRect(0,0,W,tinggi);g.textBaseline='middle';g.lineWidth=1;g.strokeStyle='#000';
+  var tl=function(s,x,y,a,w,t,u){g.font=(t?'bold ':'')+(u||13.5)+'px Arial,"Liberation Sans",sans-serif';g.fillStyle=w||'#000';g.textAlign=a;g.fillText(s,x,y)};
+  var kt=function(x,y,w,h,f){if(f){g.fillStyle=f;g.fillRect(x,y,w,h)}g.strokeRect(x,y,w,h)};
+  var kep=function(s,x,y,w,h,f){kt(x,y,w,h,f);tl(s,x+w/2,y+h/2+1,'center',0,1)};
+  tl('REKAP GRADING '+r.pabrik+' TANGGAL '+r.periode,W/2,38,'center',0,1,18);
+  var T0=(W-KW-CW*C.length)/2,x1=T0+KW,ABU='#d9d9d9';
+  kep('KRITERIA',T0,Y0,KW,H*4,ABU);kep('TOTAL PKS',x1,Y0,CW,H*2,ABU);
+  if(I.length)kep('INTI',x1+CW,Y0,CW*I.length,H,'#c6e0b4');if(P.length)kep('PLASMA',x1+CW*(1+I.length),Y0,CW*P.length,H,'#ffe699');
+  C.forEach(function(k,i){var x=x1+CW*i;if(i)kep(k.nama,x,Y0+H,CW,H,k.plasma?'#fff2cc':'#e2efda');kep('SAMPEL '+k.rit+' RIT',x,Y0+H*2,CW,H);kep('Jumlah',x,Y0+H*3,J,H);kep('%',x+J,Y0+H*3,Q,H)});
+  var y=Y0+H*4;
+  R.forEach(function(q){var w=q[2]===2?M:'#000',t=!!q[2];kt(T0,y,KW,H);tl(q[0],T0+5,y+H/2+1,'left',w,t);
+    C.forEach(function(k,i){var x=x1+CW*i,v=q[1](k);kt(x,y,J,H);kt(x+J,y,Q,H);tl(v[0]?v[0].toLocaleString('id-ID'):'-',x+J-5,y+H/2+1,'right',w,t);
+      tl(v[1]===-1?'':v[1]===-2?'-':v[1]?(v[0]/v[1]*100).toFixed(2).replace('.',','):'0,00',x+CW-5,y+H/2+1,'right',w,t)});y+=H});
+  g.lineWidth=2;g.strokeRect(T0,Y0,KW+CW*C.length,y-Y0);[x1,x1+CW,x1+CW*(1+I.length)].forEach(function(x){g.beginPath();g.moveTo(x,Y0);g.lineTo(x,y);g.stroke()});
+  [['Diketahui,',r.ttd[0],r.ttd[1],W/2-150],['Dibuat oleh,',r.ttd[2],r.ttd[3],W/2+150]].forEach(function(z){tl(z[0],z[3],y+30,'center',0,0,14);tl(z[1],z[3],y+112,'center',0,1,14);
+    if(z[1]){var l=g.measureText(z[1]).width/2;g.lineWidth=1;g.beginPath();g.moveTo(z[3]-l,y+121);g.lineTo(z[3]+l,y+121);g.stroke()}tl(z[2],z[3],y+133,'center',0,0,14)});
+  return c}

@@ -50,7 +50,8 @@ nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid 
 <h2>4. Hasil</h2><div class="k"><div id="vd" aria-live="polite"></div><div id="hs"></div></div>
 </section>
 
-<section id="hR" hidden><h2>Riwayat di HP ini</h2><div id="rw"></div><button class="kc" id="tP" style="margin-top:14px;width:100%">Pengaturan</button></section>
+<section id="hR" hidden><button class="hj" id="tL" style="width:100%;margin-top:14px">Rekap harian pabrik</button><h2>Riwayat di HP ini</h2><div id="rw"></div><button class="kc" id="tP" style="margin-top:14px;width:100%">Pengaturan</button></section>
+<section id="hL" hidden><h2>Rekap harian pabrik</h2><div class="k g"><label>Dari tanggal<input type="date" id="lD"></label><label>Sampai tanggal<input type="date" id="lS"></label><label style="grid-column:1/-1">Pabrik<select id="lP"><option value="">Pilih</option><option>PRSM</option><option>JMRM</option></select></label><button class="hj" id="lT" style="grid-column:1/-1">Tampilkan rekap</button></div><div id="lH" aria-live="polite"></div><button class="hj" id="lK" style="width:100%;margin-top:12px" hidden>Kirim rekap ke WA</button></section>
 <section id="hP" hidden><h2>Pengaturan</h2><div class="k"><label id="lsv">Link server<input id="sv" type="url" autocomplete="off" placeholder="https://script.google.com/macros/s/.../exec"></label>
 <label style="margin-top:10px">PIN operator<input id="pin" inputmode="numeric" autocomplete="off"></label><button class="hj" id="sP" style="width:100%;margin-top:12px">Simpan dan tes sambungan</button></div></section>
 </main>
@@ -147,12 +148,31 @@ document.querySelectorAll('.ft').forEach(function(b){b.onclick=function(){fk=b.d
 $('cam').onchange=function(){var f=this.files[0],x=d,k=fk;this.value='';if(!f)return;var g=new Image(),u=URL.createObjectURL(f);g.onload=function(){var s=Math.min(1,1280/Math.max(g.width,g.height)),c=el('canvas');c.width=g.width*s;c.height=g.height*s;c.getContext('2d').drawImage(g,0,0,c.width,c.height);URL.revokeObjectURL(u);x[k]=c.toDataURL('image/jpeg',.7);gbFoto();draf()};g.onerror=function(){pesan('Foto tidak bisa dibaca')};g.src=u};
 
 function lap(x){var o={};K.concat(L).forEach(function(k){o[k[0]]=N(x[k[0]])});['tonase','pks','spb','bpks','bspb'].forEach(function(k){o[k]=N(x[k])});o.dura=x.dura;o.pabrik=x.pabrik||'';o.estate=x.estate;o.divisi=(DV.find(function(v){return v[0]===x.divisi})||[0,0,x.divisi])[2];o.nopol=x.nopol;o.tanggal=tgl(x.tanggal);return o}
-async function wa(x,n){var o=lap(x);o.revisi=n;var b=await new Promise(function(ok){gambarLaporan(o).toBlob(ok,'image/png')}),F=new File([b],['Grading',o.estate,'Div',o.divisi,o.nopol,x.tanggal,n?'REVISI '+n:''].join(' ').trim().replace(/[^\w .-]/g,'')+'.png',{type:'image/png'});
+async function wa(x,n){var o=lap(x);o.revisi=n;var b=await new Promise(function(ok){gambarLaporan(o).toBlob(ok,'image/png')}),F=new File([b],['Grading',o.estate,'Div',o.divisi,o.nopol,x.tanggal,n?'REVISI '+n:''].join(' ').trim().replace(/[^\w .-]/g,'')+'.png',{type:'image/png'});return bagi(F)}
+async function bagi(F){
   try{if(navigator.canShare&&navigator.canShare({files:[F]}))return await navigator.share({files:[F]})}catch(e){if(e.name==='AbortError')return}
-  var a=el('a');a.href=URL.createObjectURL(b);a.download=F.name;a.click();pesan('Gambar diunduh, lampirkan di WhatsApp')}
+  var a=el('a');a.href=URL.createObjectURL(F);a.download=F.name;a.click();pesan('Gambar diunduh, lampirkan di WhatsApp')}
+// Rekap harian: gabungan semua truk satu pabrik dari Google Sheet, termasuk yang diinput dari HP lain
+var RB=null,RN='',ru=0;
+function kemarin(){var t=new Date();t.setDate(t.getDate()-1);return t.getFullYear()+'-'+du(t.getMonth()+1)+'-'+du(t.getDate())}
+function periode(a,b){var B=['JANUARI','FEBRUARI','MARET','APRIL','MEI','JUNI','JULI','AGUSTUS','SEPTEMBER','OKTOBER','NOVEMBER','DESEMBER'],x=a.split('-').map(Number),y=b.split('-').map(Number),f=function(z,n){return[z[2],B[z[1]-1],z[0]].slice(0,n).join(' ')};
+  return a===b?f(x,3):x[0]!==y[0]?f(x,3)+' - '+f(y,3):x[1]!==y[1]?f(x,2)+' - '+f(y,3):x[2]+' - '+f(y,3)}
+function bersih(){ru++;RB=null;$('lH').textContent='';$('lK').hidden=true}
+function bukaRekap(){$('lD').value=$('lS').value=kemarin();$('lP').value=$('lP').value||d.pabrik||'';bersih();hal('hL')}
+$('tL').onclick=bukaRekap;['lD','lS','lP'].forEach(function(k){$(k).addEventListener('change',function(){if(k==='lD'&&$('lS').value<this.value)$('lS').value=this.value;if(k==='lS'&&$('lD').value>this.value)$('lD').value=this.value;bersih()})});
+$('lT').onclick=async function(){var a=$('lD').value,b=$('lS').value,p=$('lP').value,t=this;if(!a||!b)return pesan('Tanggal belum diisi');if(!p){$('lP').focus();return pesan('Pabrik belum dipilih')}
+  bersih();var u=ru;t.disabled=true;t.textContent='Mengambil data...';
+  try{var h=(await server('rekap',{dari:a,sampai:b,pabrik:p})).rekap,w=(await semua()).filter(function(x){return!x.ok&&x.d.tanggal>=a&&x.d.tanggal<=b}).length;if(u!==ru)return;var H=$('lH');
+    if(h.kosong.length)H.append(el('div',h.kosong.length+' truk belum ada pabriknya, jadi tidak ikut dihitung: '+h.kosong.slice(0,10).join(', ')+(h.kosong.length>10?', dan lainnya':''),'k x'));
+    if(w)H.append(el('div',w+' truk di HP ini belum terkirim, jadi belum ikut dihitung','k x'));
+    if(!h.kebun.length)H.append(el('div','Belum ada truk '+p+' pada tanggal ini.','k'));
+    else{var c=gambarRekap({pabrik:p,periode:periode(a,b),kebun:h.kebun,ttd:h.ttd}),B=await new Promise(function(ok){c.toBlob(ok,'image/png')});if(u!==ru)return;RB=B;RN='Rekap Grading '+p+' '+a+(a===b?'':' sd '+b)+'.png';
+      var k=el('div',null,'k');k.style.overflowX='auto';c.style.cssText='display:block;height:auto;width:'+Math.max(680,340+h.kebun.length*100)+'px';c.setAttribute('role','img');c.setAttribute('aria-label',RN);k.append(c);H.append(k,el('small','Geser ke samping untuk melihat semua kebun'));$('lK').hidden=false}
+  }catch(e){if(u===ru)$('lH').append(el('div',e.message||'Rekap gagal dibuat','k x'))}finally{t.disabled=false;t.textContent='Tampilkan rekap'}};
+$('lK').onclick=function(){if(RB)bagi(new File([RB],RN,{type:'image/png'}))};
 async function riwayat(){var a=await semua();$('rw').textContent='';if(!a.length)$('rw').append(el('div','Belum ada truk yang disimpan.','k'));
   a.forEach(function(x){var k=el('div',null,'k'),r=el('div',null,'l'),n=el('div'),t=el('b',x.ok?'Terkirim':'Belum terkirim',x.ok?'':'x'),b=el('button','Kirim ke WA','hj');n.append(el('b',x.d.nopol),el('small',(x.d.pabrik?x.d.pabrik+' · ':'')+x.d.divisi+' · '+tgl(x.d.tanggal)+' · '+x.d.jam),el('small',rb(x.d.tonase)+' kg · '+rb(x.d.pks)+' janjang'));if(x.n)n.append(el('small','Sudah direvisi '+x.n+' kali'));if(x.e)n.append(el('small',x.e,'x'));r.append(n,t);b.style.width='100%';b.onclick=function(){wa(x.d,x.n)};var h=el('div',null,bisa(x)?'g':'');h.append(b);if(bisa(x)){var q=el('button','Revisi');q.onclick=function(){revisi(x.d.id)};h.append(q)}k.append(r,h);$('rw').append(k)})}
-function hal(h){['hF','hR','hP'].forEach(function(x){$(x).hidden=x!==h});$('tR').textContent=h==='hF'?'Riwayat':'Kembali';$('sm').textContent=h==='hF'?(d.rev?'Simpan revisi':'Simpan truk'):d.rev?'Lanjutkan revisi':'Input truk baru';if(h==='hR')riwayat();if(h==='hP'){$('lsv').hidden=!!SERVER;$('sv').value=set.sv||'';$('pin').value=set.pin||''}window.scrollTo(0,0)}
+function hal(h){['hF','hR','hL','hP'].forEach(function(x){$(x).hidden=x!==h});$('tR').textContent=h==='hF'?'Riwayat':'Kembali';$('sm').textContent=h==='hF'?(d.rev?'Simpan revisi':'Simpan truk'):d.rev?'Lanjutkan revisi':'Input truk baru';if(h==='hR')riwayat();if(h==='hP'){$('lsv').hidden=!!SERVER;$('sv').value=set.sv||'';$('pin').value=set.pin||''}window.scrollTo(0,0)}
 $('tR').onclick=function(){hal($('hF').hidden?'hF':'hR')};$('tP').onclick=function(){hal('hP')};$('st').onclick=function(){kirim(true)};$('bR').onclick=async function(){await keluar();hal('hR');pesan('Revisi dibatalkan')};
 $('sP').onclick=async function(){set={sv:$('sv').value.trim(),pin:$('pin').value.trim()};if(!SERVER&&!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(set.sv))return pesan('Link server harus dari script.google.com dan berakhiran /exec');await taruh('set',set);try{await muat();pesan('Tersambung ke Google Sheet');hal('hF');kirim()}catch(e){pesan(e.message)}};
 async function muat(){var h=await server('master');if(h.divisi.length){DV=h.divisi;await taruh('dv',DV);pilihan()}}
