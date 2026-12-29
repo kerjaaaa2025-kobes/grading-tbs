@@ -42,7 +42,7 @@ function gambarRekap(r){
    ['Buah Putus',b('Buah_Putus')],['Buah Banci',b('Buah_Banci')],['Buah Kurang Segar',b('Buah_Kurang_Segar')],['Total Buah Lain-lain',j(function(k,h){return h.l}),1],
    ['KG PKS',function(k){return[k.Tonase_Kg,-1]},1],['Persentase Sampel dura 5%',function(k){return[k.Kontaminasi_Dura_Sampel,-2]},1],['Kontaminasi Dura Terhadap TBS',function(k){return[k.dura,k.Kontaminasi_Dura_Sampel]},1]];
   var tinggi=Y0+H*(4+R.length)+165,S=Math.min(2.5,4000/W),c=document.createElement('canvas'),g=c.getContext('2d');
-  c.width=Math.round(W*S);c.height=Math.round(tinggi*S);g.scale(S,S);g.fillStyle='#fff';g.fillRect(0,0,W,tinggi);g.textBaseline='middle';g.lineWidth=1;g.strokeStyle='#000';
+  c.width=Math.round(W*S);c.height=Math.round(tinggi*S);g.scale(S,S);g.fillStyle='#fff';g.fillRect(0,0,W+1,tinggi+1);g.textBaseline='middle';g.lineWidth=1;g.strokeStyle='#000';
   var tl=function(s,x,y,a,w,t,u){g.font=(t?'bold ':'')+(u||13.5)+'px Arial,"Liberation Sans",sans-serif';g.fillStyle=w||'#000';g.textAlign=a;g.fillText(s,x,y)};
   var kt=function(x,y,w,h,f){if(f){g.fillStyle=f;g.fillRect(x,y,w,h)}g.strokeRect(x,y,w,h)};
   var kep=function(s,x,y,w,h,f){kt(x,y,w,h,f);tl(s,x+w/2,y+h/2+1,'center',0,1)};
@@ -59,3 +59,16 @@ function gambarRekap(r){
   [['Diketahui,',r.ttd[0],r.ttd[1],W/2-150],['Dibuat oleh,',r.ttd[2],r.ttd[3],W/2+150]].forEach(function(z){tl(z[0],z[3],y+30,'center',0,0,14);tl(z[1],z[3],y+112,'center',0,1,14);
     if(z[1]){var l=g.measureText(z[1]).width/2;g.lineWidth=1;g.beginPath();g.moveTo(z[3]-l,y+121);g.lineTo(z[3]+l,y+121);g.stroke()}tl(z[2],z[3],y+133,'center',0,0,14)});
   return c}
+
+
+// Canvas -> PDF satu halaman A4 (berisi gambar laporan)
+function jadiPdf(c){
+  var b=atob(c.toDataURL('image/jpeg',.95).split(',')[1]),J=new Uint8Array(b.length),i;for(i=0;i<b.length;i++)J[i]=b.charCodeAt(i);
+  var L=c.width>c.height,W=L?842:595,H=L?595:842,s=Math.min((W-40)/c.width,(H-40)/c.height),w=c.width*s,h=c.height*s,isi='q '+w.toFixed(2)+' 0 0 '+h.toFixed(2)+' '+((W-w)/2).toFixed(2)+' '+(H-20-h).toFixed(2)+' cm /G Do Q';
+  var B=[],n=0,at=[],E=new TextEncoder(),t=function(x){var u=typeof x==='string'?E.encode(x):x;B.push(u);n+=u.length},o=function(k,x){at[k]=n;t(k+' 0 obj\n'+x)};
+  t('%PDF-1.4\n');o(1,'<</Type/Catalog/Pages 2 0 R>>\nendobj\n');o(2,'<</Type/Pages/Kids[3 0 R]/Count 1>>\nendobj\n');
+  o(3,'<</Type/Page/Parent 2 0 R/MediaBox[0 0 '+W+' '+H+']/Resources<</XObject<</G 5 0 R>>>>/Contents 4 0 R>>\nendobj\n');
+  o(4,'<</Length '+isi.length+'>>\nstream\n'+isi+'\nendstream\nendobj\n');
+  o(5,'<</Type/XObject/Subtype/Image/Width '+c.width+'/Height '+c.height+'/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length '+J.length+'>>\nstream\n');t(J);t('\nendstream\nendobj\n');
+  var x=n;t('xref\n0 6\n0000000000 65535 f \n'+[1,2,3,4,5].map(function(k){return('000000000'+at[k]).slice(-10)+' 00000 n \n'}).join('')+'trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n'+x+'\n%%EOF');
+  return new Blob(B,{type:'application/pdf'})}
