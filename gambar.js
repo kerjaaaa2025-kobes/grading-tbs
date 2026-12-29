@@ -35,11 +35,11 @@ function gambarRekap(r){
   var I=r.kebun.filter(function(k){return!k.plasma}),P=r.kebun.filter(function(k){return k.plasma}),A=I.concat(P);
   var tot={rit:0};A.forEach(function(k){for(var i in k)if(typeof k[i]==='number')tot[i]=(tot[i]||0)+k[i]});var C=[tot].concat(A);
   var KW=228,J=70,Q=58,CW=J+Q,H=24,X0=24,M='#c00000',W=Math.max(X0*2+KW+CW*C.length,700),Y0=106;
-  var hit=function(k){var n=k.Mentah+k.Kurang_Matang+k.Matang+k.Lewat_Matang+k.Jangkos,a=k.Parthenocarpy+k.Buah_Keras;return{n:n,a:a,t:n+a,l:k.Buah_Putus+k.Buah_Banci+k.Buah_Kurang_Segar}};
+  var hit=function(k){var n=k.Mentah+k.Kurang_Matang+k.Matang+k.Lewat_Matang+k.Jangkos,a=k.Parthenocarpy+k.Buah_Keras;return{n:n,a:a,t:n+a,l:k.Buah_Putus+k.Buah_Banci}};
   var j=function(f){return function(k){var h=hit(k);return[f(k,h),h.t]}},b=function(n){return j(function(k){return k[n]})};
   var R=[['Persentase Brondolan',function(k){return[k.Brondolan_PKS_Kg,k.Tonase_Kg]},2],['Mentah',b('Mentah'),2],['Kurang Matang',b('Kurang_Matang')],['Matang (Memuaskan)',b('Matang')],['Terlalu Matang',b('Lewat_Matang')],['Janjang Kosong',b('Jangkos'),2],
    ['Total Buah Normal',j(function(k,h){return h.n}),1],['Parthenocarpi',b('Parthenocarpy')],['Buah Keras',b('Buah_Keras')],['Total Buah Abnormal',j(function(k,h){return h.a}),1],['Grand Total',j(function(k,h){return h.t}),1],
-   ['Buah Putus',b('Buah_Putus')],['Buah Banci',b('Buah_Banci')],['Buah Kurang Segar',b('Buah_Kurang_Segar')],['Total Buah Lain-lain',j(function(k,h){return h.l}),1],
+   ['Buah Putus',b('Buah_Putus')],['Buah Banci',b('Buah_Banci')],['Tangkai Panjang',b('Tangkai_Panjang')],['Total Buah Lain-lain',j(function(k,h){return h.l}),1],
    ['KG PKS',function(k){return[k.Tonase_Kg,-1]},1],['Persentase Sampel dura 5%',function(k){return[k.Kontaminasi_Dura_Sampel,-2]},1],['Kontaminasi Dura Terhadap TBS',function(k){return[k.dura,k.Kontaminasi_Dura_Sampel]},1]];
   var tinggi=Y0+H*(4+R.length)+165,S=Math.min(2.5,4000/W),c=document.createElement('canvas'),g=c.getContext('2d');
   c.width=Math.round(W*S);c.height=Math.round(tinggi*S);g.scale(S,S);g.fillStyle='#fff';g.fillRect(0,0,W+1,tinggi+1);g.textBaseline='middle';g.lineWidth=1;g.strokeStyle='#000';
@@ -58,7 +58,7 @@ function gambarRekap(r){
     C.forEach(function(k,i){var x=x1+CW*i,v=q[1](k);kt(x,y,J,H);kt(x+J,y,Q,H);tl(v[0]?v[0].toLocaleString('id-ID'):'-',x+J-5,y+H/2+1,'right',w,t);
       tl(v[1]===-1?'':v[1]===-2?'-':v[1]?(v[0]/v[1]*100).toFixed(2).replace('.',','):'0,00',x+CW-5,y+H/2+1,'right',w,t)});y+=H});
   g.lineWidth=2;g.strokeRect(T0,Y0,KW+CW*C.length,y-Y0);[x1,x1+CW,x1+CW*(1+I.length)].forEach(function(x){g.beginPath();g.moveTo(x,Y0);g.lineTo(x,y);g.stroke()});
-  [['Diketahui,',r.ttd[0],r.ttd[1],W/2-150],['Dibuat oleh,',r.ttd[2],r.ttd[3],W/2+150]].forEach(function(z){tl(z[0],z[3],y+30,'center',0,0,14);tl(z[1],z[3],y+112,'center',0,1,14);
+  [['Diketahui oleh,',r.ttd[0],r.ttd[1],W/2-150],['Dibuat oleh,',r.ttd[2],r.ttd[3],W/2+150]].forEach(function(z){tl(z[0],z[3],y+30,'center',0,0,14);tl(z[1],z[3],y+112,'center',0,1,14);
     if(z[1]){var l=g.measureText(z[1]).width/2;g.lineWidth=1;g.beginPath();g.moveTo(z[3]-l,y+121);g.lineTo(z[3]+l,y+121);g.stroke()}tl(z[2],z[3],y+133,'center',0,0,14)});
   return c}
 
