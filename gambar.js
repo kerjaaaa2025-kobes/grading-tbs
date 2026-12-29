@@ -34,7 +34,7 @@ function gambarLaporan(d){
 function gambarRekap(r){
   var I=r.kebun.filter(function(k){return!k.plasma}),P=r.kebun.filter(function(k){return k.plasma}),A=I.concat(P);
   var tot={rit:0};A.forEach(function(k){for(var i in k)if(typeof k[i]==='number')tot[i]=(tot[i]||0)+k[i]});var C=[tot].concat(A);
-  var KW=228,J=70,Q=58,CW=J+Q,H=24,X0=24,M='#c00000',W=Math.max(X0*2+KW+CW*C.length,700),Y0=78;
+  var KW=228,J=70,Q=58,CW=J+Q,H=24,X0=24,M='#c00000',W=Math.max(X0*2+KW+CW*C.length,700),Y0=106;
   var hit=function(k){var n=k.Mentah+k.Kurang_Matang+k.Matang+k.Lewat_Matang+k.Jangkos,a=k.Parthenocarpy+k.Buah_Keras;return{n:n,a:a,t:n+a,l:k.Buah_Putus+k.Buah_Banci+k.Buah_Kurang_Segar}};
   var j=function(f){return function(k){var h=hit(k);return[f(k,h),h.t]}},b=function(n){return j(function(k){return k[n]})};
   var R=[['Persentase Brondolan',function(k){return[k.Brondolan_PKS_Kg,k.Tonase_Kg]},2],['Mentah',b('Mentah'),2],['Kurang Matang',b('Kurang_Matang')],['Matang (Memuaskan)',b('Matang')],['Terlalu Matang',b('Lewat_Matang')],['Janjang Kosong',b('Jangkos'),2],
@@ -46,8 +46,10 @@ function gambarRekap(r){
   var tl=function(s,x,y,a,w,t,u){g.font=(t?'bold ':'')+(u||13.5)+'px Arial,"Liberation Sans",sans-serif';g.fillStyle=w||'#000';g.textAlign=a;g.fillText(s,x,y)};
   var kt=function(x,y,w,h,f){if(f){g.fillStyle=f;g.fillRect(x,y,w,h)}g.strokeRect(x,y,w,h)};
   var kep=function(s,x,y,w,h,f){kt(x,y,w,h,f);tl(s,x+w/2,y+h/2+1,'center',0,1)};
-  tl('REKAP GRADING '+r.pabrik+' TANGGAL '+r.periode,W/2,38,'center',0,1,18);
-  var T0=(W-KW-CW*C.length)/2,x1=T0+KW,ABU='#d9d9d9';
+  var T0=(W-KW-CW*C.length)/2,KOP={PRSM:['PT. NUSANTARA SAWIT PERSADA','Persada Mill'],JMRM:['PT. BORNEO SAWIT PERDANA','Jemaras Mill']}[r.pabrik]||['',''];
+  tl(KOP[0],T0,24,'left',0,1,13);tl(KOP[1],T0,41,'left',0,0,13);
+  tl('REKAP GRADING '+r.pabrik+' TANGGAL '+r.periode,W/2,74,'center',0,1,18);
+  var x1=T0+KW,ABU='#d9d9d9';
   kep('KRITERIA',T0,Y0,KW,H*4,ABU);kep('TOTAL PKS',x1,Y0,CW,H*2,ABU);
   if(I.length)kep('INTI',x1+CW,Y0,CW*I.length,H,'#c6e0b4');if(P.length)kep('PLASMA',x1+CW*(1+I.length),Y0,CW*P.length,H,'#ffe699');
   C.forEach(function(k,i){var x=x1+CW*i;if(i)kep(k.nama,x,Y0+H,CW,H,k.plasma?'#fff2cc':'#e2efda');kep('SAMPEL '+k.rit+' RIT',x,Y0+H*2,CW,H);kep('Jumlah',x,Y0+H*3,J,H);kep('%',x+J,Y0+H*3,Q,H)});
