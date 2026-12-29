@@ -1,7 +1,7 @@
 // Laporan grading per truk -> canvas (siap dibagikan sebagai PNG)
 function gambarLaporan(d){
   var S=2.5,X=[30,330,415,500,600],H=26,W=630,c=document.createElement('canvas'),g=c.getContext('2d'),T=d.pks;
-  var p=function(v){return T?(v/T*100).toFixed(2).replace('.',','):'-'},n=function(v){return v?v.toLocaleString('id-ID'):''},q=function(v){return v?p(v):'-'};
+  var p=function(v){return T?(v/T*100).toFixed(2).replace('.',','):'-'},n=function(v){return v?v.toLocaleString('id-ID'):'0'},q=function(v){return v?p(v):'-'};
   var KUN='#ffff00',BIR='#a6c9ec',TUA='#4f94d8',ABU='#bfbfbf',M='#e00000';
   var ab=d.partheno+d.keras,mt=T-ab-d.mentah-d.kurang-d.lewat-d.jangkos,sel=T-d.spb;
   var min=function(v,s){return v<0?'- '+s.replace('-',''):s};
@@ -10,12 +10,12 @@ function gambarLaporan(d){
    {h:1,v:['Kriteria','Jumlah','%','Target (%)'],b:ABU},{j:'Buah Normal'},
    {v:['Mentah',n(d.mentah),q(d.mentah),'0'],b:KUN,w:M,t:1},{v:['Kurang Matang',n(d.kurang),q(d.kurang),'< 5']},{v:['Matang',n(mt),q(mt),'> 85']},
    {v:['Lewat Matang',n(d.lewat),q(d.lewat),'< 5']},{v:['Jangkos',n(d.jangkos),q(d.jangkos),'< 1']},{v:['Jumlah Janjang Normal',n(T-ab),q(T-ab),'> 96'],t:1},
-   {j:'Buah Abnormal'},{v:['Parthenocarpy',n(d.partheno),q(d.partheno),'< 1']},{v:['Buah Keras',n(d.keras),q(d.keras),'< 3']},{v:['Jumlah Janjang Abnormal',n(ab)||'-',q(ab),'< 4'],t:1},
+   {j:'Buah Abnormal'},{v:['Parthenocarpy',n(d.partheno),q(d.partheno),'< 1']},{v:['Buah Keras',n(d.keras),q(d.keras),'< 3']},{v:['Jumlah Janjang Abnormal',n(ab),q(ab),'< 4'],t:1},
    {s:1},{v:['Total Janjang',n(T),'100,00',''],b:TUA,t:1},{s:1},{j:'Lain-lain'},
    {v:['Buah Putus',n(d.putus),q(d.putus),'']},{v:['Buah Banci',n(d.banci),q(d.banci),'']},{v:['Buah Kurang Segar',n(d.segar),q(d.segar),'']},{v:['Tangkai Panjang',n(d.tangkai),q(d.tangkai),'']},
-   {s:1},{v:['Janjang PKS',n(T),'',''],bj:KUN},{v:['Janjang SPB',n(d.spb),'','']},{v:['Selisih Jjg',min(sel,String(sel)),min(sel,p(sel)),'']},
-   {v:['Brondolan PKS',n(d.bpks),pb(d.bpks,d.tonase),''],b:KUN,w:M,t:1},{v:['Brondolan SPB',n(d.bspb),pb(d.bspb,d.tonase),'']},{v:['Selisih Brondol',sb?min(sb,n(sb)):'-',sb&&d.bpks?min(sb,pb(sb,d.bpks)):'','']},
-   {v:['Kontaminasi Dura Sampel 5%',n(sm),'','']},{v:['Kontaminasi Dura Terhadap TBS',d.dura===''?'':String(d.dura),d.dura===''||!sm?'-':(d.dura/sm*100).toFixed(2).replace('.',','),'0']}];
+   {s:1},{v:['Janjang PKS',n(T),'',''],bj:KUN},{v:['Janjang SPB',n(d.spb),'','']},{v:['Selisih Jjg',min(sel,String(sel)),sel?min(sel,p(sel)):'-','']},
+   {v:['Brondolan PKS',n(d.bpks),pb(d.bpks,d.tonase),''],b:KUN,w:M,t:1},{v:['Brondolan SPB',n(d.bspb),pb(d.bspb,d.tonase),'']},{v:['Selisih Brondol',min(sb,n(sb)),sb&&d.bpks?min(sb,pb(sb,d.bpks)):'-','']},
+   {v:['Kontaminasi Dura Sampel 5%',n(sm),'','']},{v:['Kontaminasi Dura Terhadap TBS',String(d.dura||0),!+d.dura||!sm?'-':(d.dura/sm*100).toFixed(2).replace('.',','),'0']}];
   var tinggi=R.reduce(function(a,r){return a+(r.s?9:H)},0),y0=d.pabrik?197:172;
   c.width=W*S;c.height=(y0+tinggi+30)*S;g.scale(S,S);g.fillStyle='#fff';g.fillRect(0,0,W,c.height);g.textBaseline='middle';
   var f=function(b){g.font=(b?'bold ':'')+'16px Arial,"Liberation Sans",sans-serif'};
