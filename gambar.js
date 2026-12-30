@@ -5,7 +5,7 @@ function gambarLaporan(d){
   var KUN='#ffff00',BIR='#a6c9ec',TUA='#4f94d8',ABU='#bfbfbf',M='#e00000';
   var ab=d.partheno+d.keras,mt=T-ab-d.mentah-d.kurang-d.lewat-d.jangkos,sel=T-d.spb;
   var min=function(v,s){return v<0?'- '+s.replace('-',''):s};
-  var sb=d.bpks-d.bspb,sm=Math.round(d.spb*.05),pb=function(a,b){return a&&b?(a/b*100).toFixed(2).replace('.',','):'-'};
+  var sb=d.bpks-d.bspb,sm=Math.round(d.pks*.05),pb=function(a,b){return a&&b?(a/b*100).toFixed(2).replace('.',','):'-'};
   var R=[
    {h:1,v:['Kriteria','Jumlah','%','Target (%)'],b:ABU},{j:'Buah Normal'},
    {v:['Mentah',n(d.mentah),q(d.mentah),'0'],b:KUN,w:M,t:1},{v:['Kurang Matang',n(d.kurang),q(d.kurang),'< 5']},{v:['Matang',n(mt),q(mt),'> 85']},

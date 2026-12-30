@@ -43,7 +43,7 @@ nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid 
 <div class="k" id="k1"></div>
 <h2>3. Lain-lain</h2><div class="k" id="k2"></div>
 <div class="k g"><label>Brondolan PKS (kg)<input id="bpks" data-n inputmode="numeric"></label><label>Brondolan SPB (kg)<input id="bspb" data-n inputmode="numeric"></label>
-<label>Sampel dura (5% SPB)<input id="sampel" readonly tabindex="-1"></label><label>Dura ditemukan<input id="dura" data-n inputmode="numeric" placeholder="kosong = -"></label></div>
+<label>Sampel dura (5% PKS)<input id="sampel" readonly tabindex="-1"></label><label>Dura ditemukan<input id="dura" data-n inputmode="numeric" placeholder="kosong = -"></label></div>
 <div class="g" style="margin-top:10px"><button class="ft" data-f="fotoTruk"></button><button class="ft" data-f="fotoSampel"></button></div>
 <input type="file" id="cam" accept="image/*" capture="environment" hidden>
 <label style="margin-top:10px">Catatan<input id="catatan"></label>
@@ -129,7 +129,7 @@ function hitung(){
   K.forEach(function(x){var v=N(d[x[0]]),j=T&&(x[2]?p(v)>=x[2]:v>0),e=baris[x[0]].s;e.textContent=ds(p(v))+'% · target '+x[3];e.className=j?'x':'';if(j)bd.push(x[1])});
   L.forEach(function(x){baris[x[0]].s.textContent=ds(p(N(d[x[0]])))+'%'});
   var jm=T&&p(m)<=85;$('pm').textContent='Matang '+ds(p(Math.max(0,m)))+'% · target > 85';$('pm').className=jm?'x':'';if(jm)bd.unshift('Matang');
-  var sm=Math.round(N(d.spb)*.05);$('sampel').value=sm||'';
+  var sm=Math.round(T*.05);$('sampel').value=sm||'';
   var er=T&&m<0,v=$('vd'),b=er||bd.length;v.textContent=!T?'Isi jumlah janjang dulu':er?'Jumlah kriteria melebihi janjang PKS':b?bd.length+' di luar target: '+bd.join(', '):'Semua kriteria masuk target';
   v.style.background=!T?'#eef1ee':b?'var(--rl)':'var(--gl)';v.style.color=!T?'var(--m)':b?'var(--r)':'var(--g)';
   var sl=T-N(d.spb),bp=N(d.bpks),bs=N(d.bspb),ton=N(d.tonase);$('hs').textContent='';
@@ -186,7 +186,7 @@ $('sm').onclick=async function(){if($('hF').hidden){segar();return hal('hF')}
   for(var i of w)if(!String(d[i[0]]||'').trim()||d[i[0]]===0){if($(i[0]))$(i[0]).focus();return pesan(i[1]+' belum diisi')}
   if(N(d.matang)<0)return pesan('Jumlah kriteria melebihi janjang PKS');
   for(var l of L)if(d[l[0]]>d.pks)return pesan(l[1]+' melebihi janjang PKS');
-  if(d.dura!==''&&N(d.dura)>Math.round(N(d.spb)*.05))return pesan('Dura ditemukan melebihi jumlah sampel');
+  if(d.dura!==''&&N(d.dura)>Math.round(N(d.pks)*.05))return pesan('Dura ditemukan melebihi jumlah sampel');
   if(d.rev){this.disabled=true;try{await simpanRevisi()}catch(e){pesan('Gagal menyimpan revisi di HP')}this.disabled=false;return}
   this.disabled=true;try{clearTimeout(dt);await taruh('t_'+d.id,{d:d,w:Date.now(),ok:0});baru(d);await taruh('draf',d);isi();hal('hR');pesan('Tersimpan. Silakan kirim ke WA');kirim()}catch(e){pesan('Gagal menyimpan di HP. Jangan tutup aplikasi.')}this.disabled=false};
 addEventListener('online',function(){kirim()});addEventListener('offline',status);document.addEventListener('visibilitychange',function(){if(!document.hidden)kirim()});setInterval(function(){kirim()},60000);
