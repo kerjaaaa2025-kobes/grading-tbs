@@ -64,7 +64,7 @@ function gambarRekap(r){
 
 // Report ke kebun (Laporan Pemeriksaan Mutu Grading) -> canvas
 function gambarKebun(d){
-  var S=2.2,X=[16,206,388,592,790],H=24,W=806,Y=1455,c=document.createElement('canvas'),g=c.getContext('2d'),T=d.pks,BR='#1f6f8f',ABU='#d4d3c8';
+  var S=2.2,X=[16,206,388,592,790],H=24,W=806,Y=1565,c=document.createElement('canvas'),g=c.getContext('2d'),T=d.pks,BR='#1f6f8f',ABU='#d4d3c8';
   var p=function(v,b){return b?(v/b*100).toFixed(2).replace('.',','):'0,00'},n=function(v){return v.toLocaleString('id-ID')},J=function(v){return p(v,T)};
   c.width=W*S;c.height=Y*S;g.scale(S,S);g.fillStyle='#fff';g.fillRect(0,0,W+1,Y+1);g.textBaseline='middle';g.lineWidth=1;g.strokeStyle='#000';
   var t=function(s,x,y,o){o=o||{};var u=15;s=String(s);do{g.font=(o.b?'bold ':'')+u+'px Arial,"Liberation Sans",sans-serif'}while(o.m&&g.measureText(s).width>o.m&&--u>8);g.fillStyle=o.w||'#000';g.textAlign=o.a||'left';g.fillText(s,x,y+1)};
@@ -93,7 +93,8 @@ function gambarKebun(d){
   // Catatan: paling banyak 3 baris
   t('Catatan',170,y+H/2,{a:'right'});g.font='15px Arial,"Liberation Sans",sans-serif';var L=[''];(d.catatan||'-').split(/\s+/).forEach(function(k){var s=(L[L.length-1]+' '+k).trim();if(g.measureText(s).width>570&&L[L.length-1])L.push(k);else L[L.length-1]=s});
   if(L.length>3){L=L.slice(0,3);L[2]+=' ...'}for(var i=0;i<3;i++){t(L[i]||'',209,y+H/2,{m:576});y+=H;g.beginPath();g.moveTo(206,y);g.lineTo(790,y);g.stroke()}
-  y+=34;t('Hormat Kami,',20,y);t('Diperiksa oleh,',284,y);t('Dibuat oleh,',595,y);
+  // Tanda tangan: nama di atas, jabatan di bawah
+  y+=34;[['Hormat Kami,',136],['Diperiksa oleh,',403],['Dibuat oleh,',670]].forEach(function(z,i){var N=(d.ttd||[]).slice(i*2,i*2+2);t(z[0],z[1],y,{a:'center'});if(!N[0])return;t(N[0],z[1],y+88,{a:'center',b:1,m:250});var l=g.measureText(N[0]).width/2;g.beginPath();g.moveTo(z[1]-l,y+98);g.lineTo(z[1]+l,y+98);g.stroke();t(N[1]||'',z[1],y+111,{a:'center',m:250})});
   return c}
 
 
