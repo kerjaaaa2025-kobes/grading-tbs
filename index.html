@@ -102,9 +102,9 @@ async function kirim(man){
   try{for(var x of(await semua()).reverse()){if(x.ok)continue;
     if(!navigator.onLine){gagal='Tidak ada sinyal';break}
     try{if(!x.s0){await server('simpan',x.a||x.d);await ubah(x.d.id,function(y){y.s0=1;delete y.a})}
-      if(x.rv)await server('revisi',x.d);
-      await ubah(x.d.id,function(y){if((y.d.rev||'')===(x.d.rev||''))beres(y)})}
-    catch(e){gagal=e.message;await ubah(x.d.id,function(y){y.e=e.message;if(e.tolak&&y.rv){y.d=y.sb;y.n=y.nb;beres(y);y.e='Revisi ditolak: '+e.message}});if(e.jaring||e.pin)break}
+      var hr=x.rv?await server('revisi',Object.assign({},x.d,{dasar:x.kode})):null;
+      await ubah(x.d.id,function(y){y.kode=hr&&hr.kode!==undefined?hr.kode:y.kode||'';if((y.d.rev||'')===(x.d.rev||''))beres(y)})}
+    catch(e){gagal=e.message;await ubah(x.d.id,function(y){y.e=e.message;if(e.tolak&&y.rv){y.d=y.sb;y.n=y.nb;beres(y);y.e='Revisi ditolak: '+e.message}});if(e.tolak)selaras();if(e.jaring||e.pin)break}
     await status()}
     for(var o of(await semua()).filter(function(x){return x.ok}).slice(60))await buang('t_'+o.d.id)}
   catch(e){gagal=String(e.message||e)}
@@ -118,9 +118,21 @@ function bisa(x){return x&&Date.now()-x.w<864e5}
 async function revisi(id){var x=await ambil('t_'+id);if(!bisa(x))return pesan('Sudah lewat 24 jam, tidak bisa direvisi');clearTimeout(dt);if(!d.rev)await taruh('draf0',d);
   d=Object.assign({},x.d,{fotoTruk:'',fotoSampel:'',rev:Date.now().toString(36)+Math.random().toString(36).slice(2,8),no:(x.n||0)+1,alasan:'',oleh:x.d.operator});await taruh('draf',d);isi();hal('hF')}
 async function keluar(){clearTimeout(dt);d=await ambil('draf0');if(!d)baru();await taruh('draf',d);isi()}
-async function simpanRevisi(){var x=await ambil('t_'+d.id);if(!bisa(x))return pesan('Sudah lewat 24 jam, tidak bisa direvisi');
+// Riwayat HP ini disamakan dengan Sheet, supaya revisi asisten dari HP lain ikut terlihat
+var sl=0;
+async function selaras(){if(sl||!navigator.onLine||!set.pin)return;sl=1;try{var a=(await semua()).filter(function(x){return x.ok&&!x.rv}).slice(0,60),ganti=0;if(a.length){var L=(await server('sinkron',{id:a.map(function(x){return[x.d.id,x.kode||'']})})).sinkron;
+  for(var r of L)await ubah(r.id,function(y){if(!y.ok||y.rv)return;if(r.d){y.d=Object.assign({},y.d,r.d,{rev:r.kode});y.n=r.n;ganti=1}y.kode=r.kode});if(ganti&&!$('hR').hidden)riwayat()}}catch(e){}sl=0}
+// Asisten merevisi truk dari HP lain: langsung ke Sheet, jadi perlu internet
+async function revisiLain(x){if(!bisa(x))return pesan('Sudah lewat 24 jam, tidak bisa direvisi');clearTimeout(dt);if(!d.rev)await taruh('draf0',d);
+  d=Object.assign({},x.d,{fotoTruk:'',fotoSampel:'',rev:Date.now().toString(36)+Math.random().toString(36).slice(2,8),no:(x.n||0)+1,alasan:'',oleh:set.nama||'',lain:1,dasar:x.kode,w:x.w,asal:x.d});await taruh('draf',d);isi();hal('hF')}
+function berubah(a){return d.fotoTruk||d.fotoSampel||TX.slice(0,13).concat(NM,SM.map(function(k){return k[0]})).some(function(k){return String(a[k]||'')!==String(d[k]||'')})}
+async function simpanLain(){if(!bisa(d))return pesan('Sudah lewat 24 jam, tidak bisa direvisi');if(!d.alasan.trim()){$('alasan').focus();return pesan('Alasan revisi belum diisi')}if(!d.oleh.trim()){$('oleh').focus();return pesan('Nama yang merevisi belum diisi')}if(!berubah(d.asal))return pesan('Belum ada yang diubah');
+  pesan('Mengirim revisi...');var p=Object.assign({},d);delete p.asal;delete p.w;
+  try{await server('revisi',p)}catch(e){return pesan(e.jaring?'Tidak tersambung. Isian masih tersimpan, coba lagi saat online':(e.tolak?'Revisi ditolak: ':'')+e.message)}
+  set.nama=d.oleh.trim();await taruh('set',set);if(!$('qT').value||!$('qP').value){$('qT').value=d.tanggal;$('qP').value=d.pabrik}await keluar();hal('hT');if($('qP').value)await tarik();pesan('Revisi tersimpan. Silakan kirim ulang report')}
+async function simpanRevisi(){if(d.lain)return simpanLain();var x=await ambil('t_'+d.id);if(!bisa(x))return pesan('Sudah lewat 24 jam, tidak bisa direvisi');
   if(!d.alasan.trim()){$('alasan').focus();return pesan('Alasan revisi belum diisi')}if(!d.oleh.trim())return pesan('Nama yang merevisi belum diisi');
-  if(!d.fotoTruk&&!d.fotoSampel&&!TX.slice(0,13).concat(NM,SM.map(function(k){return k[0]})).some(function(k){return String(x.d[k]||'')!==String(d[k]||'')}))return pesan('Belum ada yang diubah');
+  if(!berubah(x.d))return pesan('Belum ada yang diubah');
   if(x.rv){d.alasan=x.d.alasan+' | '+d.alasan;d.fotoTruk=d.fotoTruk||x.d.fotoTruk||'';d.fotoSampel=d.fotoSampel||x.d.fotoSampel||''}
   if(!x.sb){x.sb=x.d;x.nb=x.n||0}x.s0=x.s0||x.ok;if(!x.s0&&!x.a)x.a=x.d;x.d=d;x.rv=1;x.ok=0;x.e='';x.n=d.no;
   await taruh('t_'+d.id,x);await keluar();hal('hR');pesan('Revisi tersimpan. Silakan kirim ulang report');kirim()}
@@ -204,15 +216,15 @@ async function tarik(){var a=$('qT').value,p=$('qP').value,t=$('qA');if(!a)retur
 function daftar(){var H=$('qH'),e=$('qE').value,c=$('qC').value.replace(/\W/g,'').toUpperCase();H.textContent='';if(!QT)return;
   var L=QT.filter(function(x){return(!e||x.d.estate===e)&&(!c||x.d.nopol.replace(/\W/g,'').toUpperCase().indexOf(c)>=0)});
   H.append(el('small',L.length?L.length+' truk · '+rb(L.reduce(function(a,x){return a+x.d.tonase},0))+' kg':QT.length?'Tidak ada truk yang cocok':'Belum ada truk '+$('qP').value+' pada tanggal ini'));H.firstChild.style.marginTop='10px';
-  L.forEach(function(x){var k=el('div',null,'k'),r=el('div',null,'l'),n=el('div');n.append(el('b',x.d.nopol),el('small',x.d.divisi+' · '+x.d.jam+' · '+rb(x.d.tonase)+' kg · '+rb(x.d.pks)+' janjang'),el('small','Operator: '+x.d.operator));if(x.n)n.append(el('small','Sudah direvisi '+x.n+' kali'));r.append(n);k.append(r,tombol(x.d,x.n));H.append(k)})}
+  L.forEach(function(x){var k=el('div',null,'k'),r=el('div',null,'l'),n=el('div');n.append(el('b',x.d.nopol),el('small',x.d.divisi+' · '+x.d.jam+' · '+rb(x.d.tonase)+' kg · '+rb(x.d.pks)+' janjang'),el('small','Operator: '+x.d.operator));if(x.n)n.append(el('small','Sudah direvisi '+x.n+' kali'));r.append(n);var h=tombol(x.d,x.n);if(set.peran==='asisten'){if(bisa(x)){var q=el('button','Revisi');q.style.gridColumn='1/-1';q.onclick=function(){revisiLain(x)};h.append(q)}else n.append(el('small','Lewat 24 jam, tidak bisa direvisi'))}k.append(r,h);H.append(k)})}
 $('tT').onclick=bukaTarik;$('qA').onclick=tarik;['qT','qP'].forEach(function(k){$(k).addEventListener('change',function(){kosongkan();$('qA').disabled=false;$('qA').textContent='Tampilkan truk'})});$('qE').addEventListener('change',daftar);$('qC').addEventListener('input',daftar);
 async function riwayat(){var a=await semua();$('rw').textContent='';if(!a.length)$('rw').append(el('div','Belum ada truk yang disimpan.','k'));
   a.forEach(function(x){var k=el('div',null,'k'),r=el('div',null,'l'),n=el('div'),t=el('b',x.ok?'Terkirim':'Belum terkirim',x.ok?'':'x');n.append(el('b',x.d.nopol),el('small',(x.d.pabrik?x.d.pabrik+' · ':'')+x.d.divisi+' · '+tgl(x.d.tanggal)+' · '+x.d.jam),el('small',rb(x.d.tonase)+' kg · '+rb(x.d.pks)+' janjang'));if(x.n)n.append(el('small','Sudah direvisi '+x.n+' kali'));if(x.e)n.append(el('small',x.e,'x'));r.append(n,t);var h=tombol(x.d,x.n);if(bisa(x)){var q=el('button','Revisi');q.style.gridColumn='1/-1';q.onclick=function(){revisi(x.d.id)};h.append(q)}k.append(r,h);$('rw').append(k)})}
-function hal(h){['hM','hF','hR','hT','hL','hP'].forEach(function(x){$(x).hidden=x!==h});var i=h==='hF'||h==='hR';$('tR').hidden=h==='hM';$('bI').hidden=!i;$('bT').hidden=h!=='hT'&&h!=='hL';$('sm').closest('nav').hidden=!i;[['tF','hF'],['tH','hR'],['tT','hT'],['tL','hL']].forEach(function(z){$(z[0]).setAttribute('aria-pressed',h===z[1])});$('mK').textContent=d.rev?'Ada revisi yang belum disimpan':'Isi truk baru, riwayat HP ini, revisi, dan kirim WA';if(h!=='hM'&&!history.state)history.pushState(1,'');$('sm').textContent=h==='hF'?(d.rev?'Simpan revisi':'Simpan truk'):d.rev?'Lanjutkan revisi':'Input truk baru';if(h==='hR')riwayat();if(h==='hP'){$('lsv').hidden=!!SERVER;$('sv').value=set.sv||'';$('pin').value=set.pin||''}window.scrollTo(0,0)}
+function hal(h){['hM','hF','hR','hT','hL','hP'].forEach(function(x){$(x).hidden=x!==h});var i=h==='hF'||h==='hR';$('tR').hidden=h==='hM';$('bI').hidden=!i;$('bT').hidden=h!=='hT'&&h!=='hL';$('sm').closest('nav').hidden=!i;[['tF','hF'],['tH','hR'],['tT','hT'],['tL','hL']].forEach(function(z){$(z[0]).setAttribute('aria-pressed',h===z[1])});$('mK').textContent=d.rev?'Ada revisi yang belum disimpan':'Isi truk baru, riwayat HP ini, revisi, dan kirim WA';if(h!=='hM'&&!history.state)history.pushState(1,'');$('sm').textContent=h==='hF'?(d.rev?'Simpan revisi':'Simpan truk'):d.rev?'Lanjutkan revisi':'Input truk baru';if(h==='hR'){riwayat();selaras()}if(h==='hP'){$('lsv').hidden=!!SERVER;$('sv').value=set.sv||'';$('pin').value=set.pin||''}$('mT').querySelector('small').textContent=set.peran==='asisten'?'Semua truk dari semua HP: kirim report dan revisi':'Semua truk dari semua HP dan rekap harian pabrik';window.scrollTo(0,0)}
 function keInput(){if($('hF').hidden){segar();hal('hF')}}
-$('tR').onclick=function(){if(history.state)history.back();else hal('hM')};window.addEventListener('popstate',function(){hal('hM')});$('mI').onclick=$('tF').onclick=keInput;$('tH').onclick=function(){hal('hR')};$('mT').onclick=bukaTarik;$('tP').onclick=function(){hal('hP')};$('st').onclick=function(){kirim(true)};$('bR').onclick=async function(){await keluar();hal('hR');pesan('Revisi dibatalkan')};
-$('sP').onclick=async function(){set={sv:$('sv').value.trim(),pin:$('pin').value.trim()};if(!SERVER&&!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(set.sv))return pesan('Link server harus dari script.google.com dan berakhiran /exec');await taruh('set',set);try{await muat();pesan('Tersambung ke Google Sheet');hal('hM');kirim()}catch(e){pesan(e.message)}};
-async function muat(){var h=await server('master');if(h.divisi.length){DV=h.divisi;await taruh('dv',DV);pilihan()}if(h.ttd){TT=h.ttd;await taruh('ttd',TT)}}
+$('tR').onclick=function(){if(history.state)history.back();else hal('hM')};window.addEventListener('popstate',function(){hal('hM')});$('mI').onclick=$('tF').onclick=keInput;$('tH').onclick=function(){hal('hR')};$('mT').onclick=bukaTarik;$('tP').onclick=function(){hal('hP')};$('st').onclick=function(){kirim(true)};$('bR').onclick=async function(){var l=d.lain;await keluar();hal(l?'hT':'hR');pesan('Revisi dibatalkan')};
+$('sP').onclick=async function(){set={sv:$('sv').value.trim(),pin:$('pin').value.trim()};if(!SERVER&&!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(set.sv))return pesan('Link server harus dari script.google.com dan berakhiran /exec');await taruh('set',set);try{await muat();pesan(set.peran==='asisten'?'Tersambung sebagai Asisten Grading':'Tersambung ke Google Sheet');hal('hM');kirim()}catch(e){pesan(e.message)}};
+async function muat(){var h=await server('master');if(set.peran!==h.peran){set.peran=h.peran;await taruh('set',set)}if(h.divisi.length){DV=h.divisi;await taruh('dv',DV);pilihan()}if(h.ttd){TT=h.ttd;await taruh('ttd',TT)}}
 $('sm').onclick=async function(){if($('hF').hidden)return keInput();
   var w=[['tanggal','Tanggal'],['jam','Jam masuk'],['pabrik','Pabrik'],['estate','Estate'],['divisi','Divisi'],['nopol','No. polisi'],['tonase','Tonase'],['spb','Janjang SPB'],['operator','Operator'],['pks','Janjang']];
   for(var i of w)if(!String(d[i[0]]||'').trim()||d[i[0]]===0){if($(i[0]))$(i[0]).focus();return pesan(i[1]+' belum diisi')}
